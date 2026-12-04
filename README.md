@@ -180,30 +180,7 @@ There are several benchmarking options. One derived from [here](https://github.c
     ```
 
 ## Known Issues:
-1. When compiling for Apple Silicon (M1,M2,M3,M4,M5) on MacOS, the build process may not fully recognize the build target. Add the ``--cpu=darwin_arm64`` to the compilation command:
-
-    ```
-    export TF_PYTHON_VERSION=3.12; bazel build --config=opt //tensorflow/tools/pip_package:wheel --repo_env=WHEEL_NAME=tensorflow --cpu=darwin_arm64
-    ```
-
-2. If compiling on older NVidia hardware, when running TensorFlow v2.18.0 or higher, a crash may occur becuase the system may not be able to find `libdevice`. Add the following to your `.bashrc` or `.profile`
-
-    ```
-    export XLA_FLAGS=--xla_gpu_cuda_data_dir=/usr/local/cuda-12.5
-    ```
-    
-3. When compiling TensorFlow 2.19.x on Ubuntu 24.04, clang may not work. If so, In `./configure` when asked, "Do you want to use Clang to build TensorFlow?" respond NO. When prompted for the GCC host compiler path → /usr/bin/x86_64-linux-gnu-gcc-12 If gcc12 is not installed, proceed with:
-
-   ```
-   sudo apt-get install gcc-12 g++-12
-   ```  
-
-4. If compilation fails early due to: `missing LC_UUID load command```: use the following:
-   ```
-   export BAZEL_USE_CPP_ONLY_TOOLCHAIN=1
-   ```
-5. Python 3.14 is only supported in TensorFlow 2.22.x or higher.
-6. When compiling for Nvidia Blackwell GPUs (compute capabilities: 12.0), the ./configure script may fail to register it. You can force it (for tensorflow 2.21) by running: 
+1. When compiling for Nvidia Blackwell GPUs (compute capabilities: 12.0) on Ubuntu 26.04 the ./configure script may fail to register it. You can force it (for tensorflow 2.21) by running: 
 
   ```
   nohup bazel build --config=opt --config=cuda_wheel --config=nonccl \
@@ -213,3 +190,30 @@ There are several benchmarking options. One derived from [here](https://github.c
   --distdir=$HOME/bazel_distdir \
   //tensorflow/tools/pip_package:wheel > tf_build2.log 2>&1 &
   ```
+
+Furthermore, `clang 19` included in Ubuntu 26.04 does not support Blackwell (sm\_12), so you need to select `nvcc` during config.
+
+2. When compiling for Apple Silicon (M1,M2,M3,M4,M5) on MacOS, the build process may not fully recognize the build target. Add the ``--cpu=darwin_arm64`` to the compilation command:
+
+    ```
+    export TF_PYTHON_VERSION=3.12; bazel build --config=opt //tensorflow/tools/pip_package:wheel --repo_env=WHEEL_NAME=tensorflow --cpu=darwin_arm64
+    ```
+
+3. Python 3.14 is only supported in TensorFlow 2.22.x or higher.
+
+4. If compiling on older NVidia hardware, when running TensorFlow v2.18.0 or higher, a crash may occur becuase the system may not be able to find `libdevice`. Add the following to your `.bashrc` or `.profile`
+
+    ```
+    export XLA_FLAGS=--xla_gpu_cuda_data_dir=/usr/local/cuda-12.5
+    ```
+    
+5. When compiling TensorFlow 2.19.x on Ubuntu 24.04, clang may not work. If so, In `./configure` when asked, "Do you want to use Clang to build TensorFlow?" respond NO. When prompted for the GCC host compiler path → /usr/bin/x86_64-linux-gnu-gcc-12 If gcc12 is not installed, proceed with:
+
+   ```
+   sudo apt-get install gcc-12 g++-12
+   ```  
+
+6. If compilation fails early due to: `missing LC_UUID load command```: use the following:
+   ```
+   export BAZEL_USE_CPP_ONLY_TOOLCHAIN=1
+   ```
